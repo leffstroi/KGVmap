@@ -4,56 +4,85 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="KGVmap — карта доступности Кыргызстана. Барьеры, пандусы, удобные места для людей с ОВЗ." />
+  <meta name="description" content="KGVmap — карта доступности и поддержка людей с ОВЗ в Кыргызстане" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>KGVmap</title>
-
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/style.css" />
-
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♿</text></svg>" />
 </head>
 <body>
   <div id="app">
-    <!-- Верхняя панель -->
-    <header class="top-bar">
-      <div class="logo">
-        <span class="logo-icon">♿</span>
-        <span class="logo-text">KGVmap</span>
+
+    <!-- ===== MAP VIEW ===== -->
+    <section id="view-map" class="view active">
+      <header class="top-bar">
+        <div class="logo">
+          <span class="logo-icon">♿</span>
+          <span class="logo-text">KGVmap</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-theme" class="icon-btn" aria-label="Тема">🌓</button>
+          <button id="btn-locate" class="icon-btn primary" aria-label="Моё местоположение">📍</button>
+        </div>
+      </header>
+
+      <div id="map" role="application" aria-label="Карта доступности"></div>
+
+      <button id="btn-filters" class="fab filters-fab" aria-label="Фильтры">⚙️ Фильтры</button>
+      <button id="btn-report" class="fab report-fab" aria-label="Сообщить">＋ Сообщить</button>
+
+      <div id="bottom-sheet" class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2>Рядом с вами</h2>
+          <span id="nearby-count" class="badge">0</span>
+        </div>
+        <div id="nearby-list" class="nearby-list"></div>
       </div>
-      <div class="top-actions">
-        <button id="btn-theme" class="icon-btn" title="Тема" aria-label="Переключить тему">🌓</button>
-        <button id="btn-locate" class="icon-btn primary" title="Моё местоположение" aria-label="Найти меня">📍</button>
+    </section>
+
+    <!-- ===== SECTIONS VIEW ===== -->
+    <section id="view-sections" class="view">
+      <header class="page-header">
+        <h1>Разделы</h1>
+        <p class="subtitle">Полезная информация по видам ограничений</p>
+      </header>
+      <div class="sections-grid">
+        <button class="section-card" data-section="wheelchair">
+          <div class="section-icon">♿</div>
+          <div class="section-title">Коляска / ДЦП</div>
+          <div class="section-desc">Пандусы, режим, советы, полезные места</div>
+        </button>
+        <button class="section-card" data-section="vision">
+          <div class="section-icon">👁️</div>
+          <div class="section-title">Незрячие</div>
+          <div class="section-desc">Ориентиры, голосовые подсказки, сервисы</div>
+        </button>
+        <button class="section-card" data-section="hearing">
+          <div class="section-icon">👂</div>
+          <div class="section-title">Слабослышащие</div>
+          <div class="section-desc">Коммуникация, субтитры, полезные контакты</div>
+        </button>
+        <button class="section-card" data-section="parents">
+          <div class="section-icon">👨‍👩‍👧</div>
+          <div class="section-title">Родителям</div>
+          <div class="section-desc">Льготы, документы, поддержка, куда идти</div>
+        </button>
       </div>
-    </header>
+    </section>
 
-    <!-- Карта -->
-    <div id="map" role="application" aria-label="Карта доступности"></div>
+    <!-- ===== SECTION DETAIL ===== -->
+    <section id="view-section-detail" class="view">
+      <header class="page-header with-back">
+        <button id="btn-back-sections" class="back-btn" aria-label="Назад">←</button>
+        <h1 id="section-detail-title">Раздел</h1>
+      </header>
+      <div id="section-detail-body" class="section-detail-body"></div>
+    </section>
 
-    <!-- Кнопка фильтров -->
-    <button id="btn-filters" class="fab filters-fab" aria-label="Фильтры">
-      <span>⚙️</span>
-      <span class="fab-label">Фильтры</span>
-    </button>
-
-    <!-- Кнопка сообщить -->
-    <button id="btn-report" class="fab report-fab" aria-label="Сообщить о проблеме">
-      <span>＋</span>
-      <span class="fab-label">Сообщить</span>
-    </button>
-
-    <!-- Нижняя панель ближайших -->
-    <div id="bottom-sheet" class="bottom-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-header">
-        <h2>Рядом с вами</h2>
-        <span id="nearby-count" class="badge">0</span>
-      </div>
-      <div id="nearby-list" class="nearby-list"></div>
-    </div>
-
-    <!-- Панель фильтров -->
+    <!-- ===== FILTERS PANEL ===== -->
     <div id="filters-panel" class="panel hidden">
       <div class="panel-header">
         <h2>Фильтры</h2>
@@ -81,14 +110,14 @@
           </div>
         </div>
         <div class="filter-group">
-          <label class="filter-label">Радиус поиска</label>
+          <label class="filter-label">Радиус</label>
           <input type="range" id="radius-slider" min="200" max="2000" step="100" value="600" />
           <div class="radius-value"><span id="radius-value">600</span> м</div>
         </div>
       </div>
     </div>
 
-    <!-- Форма сообщения -->
+    <!-- ===== REPORT PANEL ===== -->
     <div id="report-panel" class="panel hidden">
       <div class="panel-header">
         <h2>Сообщить о проблеме</h2>
@@ -101,33 +130,32 @@
             <select id="report-type" required>
               <option value="wheelchair">♿ Нет пандуса / крутой съезд</option>
               <option value="wheelchair">♿ Узкий проход / дверь</option>
-              <option value="vision">👁️ Нет тактильной плитки / озвучки</option>
+              <option value="vision">👁️ Нет тактильной плитки</option>
               <option value="hearing">👂 Нет информации для слабослышащих</option>
               <option value="general">⚠️ Высокий бордюр</option>
               <option value="general">⚠️ Яма / разрушенный тротуар</option>
               <option value="general">⚠️ Нет освещения</option>
-              <option value="good">✅ Удобное место (пандус, лифт и т.д.)</option>
+              <option value="good">✅ Удобное место</option>
             </select>
           </div>
-
           <div class="form-group">
             <label>Краткое описание</label>
-            <textarea id="report-desc" rows="3" placeholder="Например: высокий бордюр без съезда, невозможно проехать на коляске" required maxlength="300"></textarea>
+            <textarea id="report-desc" rows="3" placeholder="Опишите проблему..." required maxlength="300"></textarea>
           </div>
-
           <div class="form-group">
             <label>Местоположение</label>
-            <div class="location-info" id="report-location">
-              Определяется...
+            <div class="location-info" id="report-location">Не выбрано</div>
+            <div class="location-actions">
+              <button type="button" id="btn-use-my-location" class="btn secondary small">Моё местоположение</button>
+              <button type="button" id="btn-pick-on-map" class="btn secondary small">Выбрать на карте</button>
             </div>
           </div>
-
           <button type="submit" class="btn primary full">Отправить сообщение</button>
         </form>
       </div>
     </div>
 
-    <!-- Карточка объекта -->
+    <!-- ===== DETAIL PANEL ===== -->
     <div id="detail-panel" class="panel hidden">
       <div class="panel-header">
         <h2 id="detail-title">Детали</h2>
@@ -136,7 +164,22 @@
       <div class="panel-body" id="detail-body"></div>
     </div>
 
-    <!-- Тост -->
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav" aria-label="Главная навигация">
+      <button class="nav-btn active" data-view="map" aria-label="Карта">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Карта</span>
+      </button>
+      <button class="nav-btn" data-view="sections" aria-label="Разделы">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Разделы</span>
+      </button>
+      <button class="nav-btn" id="nav-report" aria-label="Сообщить">
+        <span class="nav-icon">＋</span>
+        <span class="nav-label">Сообщить</span>
+      </button>
+    </nav>
+
     <div id="toast" class="toast hidden"></div>
   </div>
 
@@ -144,6 +187,7 @@
   <script src="js/data.js"></script>
   <script src="js/map.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/sections.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
