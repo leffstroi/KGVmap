@@ -1,22 +1,16 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Theme
   const savedTheme = localStorage.getItem("kgvmap_theme") || "dark";
   document.documentElement.setAttribute("data-theme", savedTheme);
 
   document.getElementById("btn-theme").addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme");
-    const next = current === "dark" ? "light" : "dark";
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem("kgvmap_theme", next);
   });
 
-  // Init map
   initMap();
 
-  // State
-  let currentType = "all";
-  let currentStatus = "all";
-  let currentRadius = 600;
+  let currentType = "all", currentStatus = "all", currentRadius = 600;
 
   function getFiltered() {
     return getAllBarriers().filter(b => {
@@ -29,20 +23,30 @@ document.addEventListener("DOMContentLoaded", () => {
   function refresh() {
     const filtered = getFiltered();
     renderMarkers(filtered);
-    const pos = getUserPosition();
-    renderNearbyList(filtered, pos, currentRadius);
+    renderNearbyList(filtered, getUserPosition(), currentRadius);
   }
-
   window.refreshNearby = refresh;
-
-  // Initial render
   refresh();
 
-  // Locate
   document.getElementById("btn-locate").addEventListener("click", locateUser);
+  setTimeout(locateUser, 600);
 
-  // Try locate on start
-  setTimeout(locateUser, 800);
+  // Navigation
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.id === "nav-report") {
+        openReport();
+        return;
+      }
+      if (btn.dataset.view) showView(btn.dataset.view);
+    });
+  });
+
+  document.querySelectorAll(".section-card").forEach(card => {
+    card.addEventListener("click", () => renderSection(card.dataset.section));
+  });
+
+  document.getElementById("btn-back-sections").addEventListener("click", () => showView("sections"));
 
   // Filters
   document.getElementById("btn-filters").addEventListener("click", () => {
@@ -69,83 +73,84 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const slider = document.getElementById("radius-slider");
-  const radiusValue = document.getElementById("radius-value");
   slider.addEventListener("input", () => {
     currentRadius = Number(slider.value);
-    radiusValue.textContent = currentRadius;
+    document.getElementById("radius-value").textContent = currentRadius;
     refresh();
   });
 
   // Report
-  document.getElementById("btn-report").addEventListener("click", () => {
+  function openReport() {
     closeAllPanels();
-    const pos = getUserPosition();
+    showView("map");
+    const pos = getReportPosition() || getUserPosition();
     const locEl = document.getElementById("report-location");
     if (pos) {
-      locEl.textContent = `Широта: ${pos.lat.toFixed(5)}, Долгота: ${pos.lng.toFixed(5)}`;
+      setReportLocation(pos.lat, pos.lng);
     } else {
-      locEl.textContent = "Местоположение ещё не определено. Нажмите 📍 сверху.";
+      locEl.textContent = "Место не выбрано. Нажмите «Моё местоположение» или «Выбрать на карте».";
     }
     openPanel("report-panel");
+  }
+
+  document.getElementById("btn-report").addEventListener("click", openReport);
+
+  document.getElementById("btn-use-my-location").addEventListener("click", () => {
+    const pos = getUserPosition();
+    if (pos) {
+      setReportLocation(pos.lat, pos.lng);
+      showToast("Используется ваше местоположение");
+    } else {
+      locateUser();
+      showToast("Сначала определим ваше местоположение\n    }
+  });
+
+  document.getElementById("btn-pick-on-map").addEventListener("click", () => {
+    enterPickMode();
   });
 
   document.getElementById("report-form").addEventListener("submit", (e) => {
     e.preventDefault();
-
-    const pos = getUserPosition();
+    const pos = getReportPosition();
     if (!pos) {
-      showToast("Сначала определите местоположение");
+      showToast("Сначала выберите местоположение");
       return;
     }
-
-    const typeSelect = document.getElementById("report-type");
-    const type = typeSelect.value;
+    const type = document.getElementById("report-type").value;
     const desc = document.getElementById("report-desc").value.trim();
-
-    if (!desc) {
-      showToast("Напишите описание");
-      return;
-    }
+    if (!desc) { showToast("Напишите описание"); return; }
 
     const titleMap = {
-      wheelchair: "Проблема с доступностью для коляски",
+      wheelchair: "Проблема для коляски",
       vision: "Проблема для слабовидящих",
       hearing: "Проблема для слабослышащих",
       general: "Общий барьер",
       good: "Удобное место"
     };
 
-    const report = {
+    addReport({
       id: "u" + Date.now(),
       lat: pos.lat,
       lng: pos.lng,
-      type: type,
+      type,
       title: titleMap[type] || "Сообщение",
       description: desc,
       status: "open",
       created: new Date().toISOString().slice(0, 10),
       source: "user"
-    };
+    });
 
-    addReport(report);
     refresh();
-
     document.getElementById("report-form").reset();
     closePanel("report-panel");
     showToast("Сообщение добавлено");
-
-    // Center on new report
-    map.setView([report.lat, report.lng], 17);
+    map.setView([pos.lat, pos.lng], 17);
   });
 
-  // Close buttons
   document.querySelectorAll("[data-close]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      closePanel(btn.dataset.close);
-    });
+    btn.addEventListener("click", () => closePanel(btn.dataset.close));
   });
 
-  // Register service worker
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
