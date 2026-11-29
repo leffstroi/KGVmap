@@ -102,7 +102,8 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Используется ваше местоположение");
     } else {
       locateUser();
-      showToast("Сначала определим ваше местоположение\n    }
+      showToast("Сначала определим ваше местоположение");
+    }
   });
 
   document.getElementById("btn-pick-on-map").addEventListener("click", () => {
