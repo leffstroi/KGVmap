@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="KGVmap — карта доступности Кыргызстана. Барьеры, пандусы, удобные места для людей с ОВЗ." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>KGVmap</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♿</text></svg>" />
+</head>
+<body>
+  <div id="app">
+    <!-- Верхняя панель -->
+    <header class="top-bar">
+      <div class="logo">
+        <span class="logo-icon">♿</span>
+        <span class="logo-text">KGVmap</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-theme" class="icon-btn" title="Тема" aria-label="Переключить тему">🌓</button>
+        <button id="btn-locate" class="icon-btn primary" title="Моё местоположение" aria-label="Найти меня">📍</button>
+      </div>
+    </header>
+
+    <!-- Карта -->
+    <div id="map" role="application" aria-label="Карта доступности"></div>
+
+    <!-- Кнопка фильтров -->
+    <button id="btn-filters" class="fab filters-fab" aria-label="Фильтры">
+      <span>⚙️</span>
+      <span class="fab-label">Фильтры</span>
+    </button>
+
+    <!-- Кнопка сообщить -->
+    <button id="btn-report" class="fab report-fab" aria-label="Сообщить о проблеме">
+      <span>＋</span>
+      <span class="fab-label">Сообщить</span>
+    </button>
+
+    <!-- Нижняя панель ближайших -->
+    <div id="bottom-sheet" class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Рядом с вами</h2>
+        <span id="nearby-count" class="badge">0</span>
+      </div>
+      <div id="nearby-list" class="nearby-list"></div>
+    </div>
+
+    <!-- Панель фильтров -->
+    <div id="filters-panel" class="panel hidden">
+      <div class="panel-header">
+        <h2>Фильтры</h2>
+        <button class="close-btn" data-close="filters-panel">✕</button>
+      </div>
+      <div class="panel-body">
+        <div class="filter-group">
+          <label class="filter-label">Тип</label>
+          <div class="chips" id="type-filters">
+            <button class="chip active" data-type="all">Все</button>
+            <button class="chip" data-type="wheelchair">♿ Коляска</button>
+            <button class="chip" data-type="vision">👁️ Зрение</button>
+            <button class="chip" data-type="hearing">👂 Слух</button>
+            <button class="chip" data-type="general">⚠️ Общие</button>
+            <button class="chip" data-type="good">✅ Удобно</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Статус</label>
+          <div class="chips" id="status-filters">
+            <button class="chip active" data-status="all">Все</button>
+            <button class="chip" data-status="open">Открыто</button>
+            <button class="chip" data-status="confirmed">Подтверждено</button>
+            <button class="chip" data-status="fixed">Исправлено</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Радиус поиска</label>
+          <input type="range" id="radius-slider" min="200" max="2000" step="100" value="600" />
+          <div class="radius-value"><span id="radius-value">600</span> м</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма сообщения -->
+    <div id="report-panel" class="panel hidden">
+      <div class="panel-header">
+        <h2>Сообщить о проблеме</h2>
+        <button class="close-btn" data-close="report-panel">✕</button>
+      </div>
+      <div class="panel-body">
+        <form id="report-form">
+          <div class="form-group">
+            <label>Тип проблемы</label>
+            <select id="report-type" required>
+              <option value="wheelchair">♿ Нет пандуса / крутой съезд</option>
+              <option value="wheelchair">♿ Узкий проход / дверь</option>
+              <option value="vision">👁️ Нет тактильной плитки / озвучки</option>
+              <option value="hearing">👂 Нет информации для слабослышащих</option>
+              <option value="general">⚠️ Высокий бордюр</option>
+              <option value="general">⚠️ Яма / разрушенный тротуар</option>
+              <option value="general">⚠️ Нет освещения</option>
+              <option value="good">✅ Удобное место (пандус, лифт и т.д.)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Краткое описание</label>
+            <textarea id="report-desc" rows="3" placeholder="Например: высокий бордюр без съезда, невозможно проехать на коляске" required maxlength="300"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Местоположение</label>
+            <div class="location-info" id="report-location">
+              Определяется...
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary full">Отправить сообщение</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Карточка объекта -->
+    <div id="detail-panel" class="panel hidden">
+      <div class="panel-header">
+        <h2 id="detail-title">Детали</h2>
+        <button class="close-btn" data-close="detail-panel">✕</button>
+      </div>
+      <div class="panel-body" id="detail-body"></div>
+    </div>
+
+    <!-- Тост -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
