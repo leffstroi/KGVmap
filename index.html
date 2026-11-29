@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="KGVmap — карта доступности и поддержка людей с ОВЗ в Кыргызстане" />
+  <meta name="description" content="KGVmap — карта доступности и поддержка людей с ОВЗ в Кыргызстане. Голосовой помощник Баатыр." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>KGVmap</title>
+  <title>KGVmap — Баатыр</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/style.css" />
@@ -53,22 +53,22 @@
         <button class="section-card" data-section="wheelchair">
           <div class="section-icon">♿</div>
           <div class="section-title">Коляска / ДЦП</div>
-          <div class="section-desc">Пандусы, режим, советы, полезные места</div>
+          <div class="section-desc">Пандусы, режим, советы</div>
         </button>
         <button class="section-card" data-section="vision">
           <div class="section-icon">👁️</div>
           <div class="section-title">Незрячие</div>
-          <div class="section-desc">Ориентиры, голосовые подсказки, сервисы</div>
+          <div class="section-desc">Ориентиры и голосовые подсказки</div>
         </button>
         <button class="section-card" data-section="hearing">
           <div class="section-icon">👂</div>
           <div class="section-title">Слабослышащие</div>
-          <div class="section-desc">Коммуникация, субтитры, полезные контакты</div>
+          <div class="section-desc">Коммуникация и сервисы</div>
         </button>
         <button class="section-card" data-section="parents">
           <div class="section-icon">👨‍👩‍👧</div>
           <div class="section-title">Родителям</div>
-          <div class="section-desc">Льготы, документы, поддержка, куда идти</div>
+          <div class="section-desc">Льготы, документы, куда идти</div>
         </button>
       </div>
     </section>
@@ -164,6 +164,34 @@
       <div class="panel-body" id="detail-body"></div>
     </div>
 
+    <!-- ===== BAATYR PANEL ===== -->
+    <div id="baatyr-panel" class="baatyr-panel">
+      <div class="baatyr-header">
+        <div class="baatyr-title">
+          <span class="baatyr-avatar">🦅</span>
+          <div>
+            <strong>Баатыр</strong>
+            <small>Голосовой помощник</small>
+          </div>
+        </div>
+        <div class="baatyr-controls">
+          <button id="baatyr-toggle-voice" class="baatyr-btn" title="Голос / Чат">🔊 Голос</button>
+          <button id="baatyr-disable" class="baatyr-btn" title="Скрыть">✕</button>
+        </div>
+      </div>
+      <div id="baatyr-messages" class="baatyr-messages">
+        <div class="baatyr-msg baatyr">Салам! Я Баатыр. Спроси: «что рядом?» или «открой раздел родителям».</div>
+      </div>
+      <div class="baatyr-input-row">
+        <button id="baatyr-mic" class="baatyr-mic" title="Говорить">🎤</button>
+        <input id="baatyr-input" type="text" placeholder="Напиши или нажми микрофон..." autocomplete="off" />
+        <button id="baatyr-send" class="baatyr-send">➤</button>
+      </div>
+    </div>
+
+    <!-- Кнопка вернуть Баатыра -->
+    <button id="baatyr-fab" class="baatyr-fab hidden" title="Баатыр">🦅</button>
+
     <!-- ===== BOTTOM NAV ===== -->
     <nav class="bottom-nav" aria-label="Главная навигация">
       <button class="nav-btn active" data-view="map" aria-label="Карта">
@@ -189,5 +217,6 @@
   <script src="js/ui.js"></script>
   <script src="js/sections.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/baatyr.js"></script>
 </body>
 </html>
