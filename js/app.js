@@ -41,6 +41,7 @@ async function loadAround(center, force = false) {
     UI.toast('Нет связи с OpenStreetMap. Попробуйте позже.');
   } finally {
     fetching = false;
+    state.loaded = true;
     render();
   }
 }
