@@ -1,3 +1,4 @@
+import './baatyr.js';
 import { BISHKEK, RADII, FETCH_RADIUS } from './config.js';
 import { save, getReports, addReport, removeReport, canReport, noteReport } from './store.js';
 import { state, emit } from './state.js';
