@@ -1,105 +1,60 @@
-let map, userMarker, markersLayer, pickMarker;
-let userLat = null, userLng = null;
-let reportLat = null, reportLng = null;
-let pickMode = false;
+import { BISHKEK, TYPES } from './config.js';
+import { assess } from './rules.js';
 
-function initMap() {
-  map = L.map("map", { zoomControl: false, attributionControl: true }).setView([42.8746, 74.5698], 14);
+let map, layer, meMarker, meCircle;
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+export function initMap(id, { onMoveEnd }) {
+  const bounds = L.latLngBounds(BISHKEK.bounds).pad(0.3);
+  map = L.map(id, { zoomControl: false, minZoom: 11, maxBounds: bounds })
+    .setView([BISHKEK.lat, BISHKEK.lon], 13);
+  L.control.zoom({ position: 'topleft' }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: "© OpenStreetMap"
+    attribution: '© участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
-
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  markersLayer = L.layerGroup().addTo(map);
-
-  map.on("click", (e) => {
-    if (pickMode) {
-      setReportLocation(e.latlng.lat, e.latlng.lng);
-      exitPickMode();
-      openPanel("report-panel");
-      showToast("Место выбрано");
-    }
-  });
-
-  setTimeout(() => map.invalidateSize(), 200);
+  layer = L.layerGroup().addTo(map);
+  map.on('moveend', () => onMoveEnd && onMoveEnd(map.getCenter()));
+  return map;
 }
 
-function createMarkerIcon(type) {
-  const meta = TYPE_META[type] || TYPE_META.general;
-  return L.divIcon({
-    className: "custom-marker",
-    html: `<div class="marker-pin marker-${meta.color}"><span>${meta.icon}</span></div>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 36],
-    popupAnchor: [0, -36]
-  });
-}
-
-function renderMarkers(barriers) {
-  markersLayer.clearLayers();
-  barriers.forEach(b => {
-    const marker = L.marker([b.lat, b.lng], { icon: createMarkerIcon(b.type) });
-    const meta = TYPE_META[b.type] || TYPE_META.general;
-    const status = STATUS_META[b.status] || STATUS_META.open;
-    marker.bindPopup(`<strong>${b.title}</strong><br><span style="color:#94a3b8;font-size:12px">${meta.label} · ${status.label}</span><br>${b.description.substring(0,80)}${b.description.length>80?"…":""}`);
-    marker.on("click", () => { if (window.showDetail) window.showDetail(b); });
-    markersLayer.addLayer(marker);
-  });
-}
-
-function updateUserLocation(lat, lng) {
-  userLat = lat; userLng = lng;
-  if (userMarker) userMarker.setLatLng([lat, lng]);
-  else {
-    userMarker = L.circleMarker([lat, lng], { radius: 10, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.9, weight: 3 }).addTo(map);
-    L.circle([lat, lng], { radius: 40, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.15, weight: 1 }).addTo(map);
+export function drawItems(items, profile, onSelect) {
+  layer.clearLayers();
+  for (const item of items) {
+    const tone = assess(profile, item);
+    const icon = L.divIcon({
+      className: '',
+      html: `<span class="pin pin-${tone}${item.src === 'user' ? ' user' : ''}">${TYPES[item.type].glyph}</span>`,
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+    });
+    L.marker([item.lat, item.lon], {
+      icon,
+      title: TYPES[item.type].label,
+      alt: TYPES[item.type].label,
+      keyboard: true,
+    }).on('click', () => onSelect(item)).addTo(layer);
   }
-  map.setView([lat, lng], 16);
 }
 
-function locateUser() {
-  if (!navigator.geolocation) { showToast("Геолокация не поддерживается"); return; }
-  showToast("Определяем местоположение…");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      updateUserLocation(pos.coords.latitude, pos.coords.longitude);
-      showToast("Местоположение определено");
-      if (window.refreshNearby) window.refreshNearby();
-    },
-    () => showToast("Не удалось определить местоположение"),
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-  );
+export function setUser(pos) {
+  const ll = [pos.lat, pos.lon];
+  if (!meMarker) {
+    meCircle = L.circle(ll, { radius: pos.acc || 20, weight: 1, color: '#2b5a78', fillOpacity: 0.12 }).addTo(map);
+    meMarker = L.marker(ll, {
+      icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+      interactive: false,
+      zIndexOffset: 1000,
+    }).addTo(map);
+  } else {
+    meMarker.setLatLng(ll);
+    meCircle.setLatLng(ll).setRadius(pos.acc || 20);
+  }
 }
 
-function getUserPosition() {
-  return userLat !== null ? { lat: userLat, lng: userLng } : null;
-}
-
-function setReportLocation(lat, lng) {
-  reportLat = lat; reportLng = lng;
-  const el = document.getElementById("report-location");
-  if (el) el.textContent = `Широта: ${lat.toFixed(5)}, Долгота: ${lng.toFixed(5)}`;
-
-  if (pickMarker) pickMarker.setLatLng([lat, lng]);
-  else pickMarker = L.marker([lat, lng], {
-    icon: L.divIcon({ className: "custom-marker", html: `<div class="marker-pin marker-general"><span>📍</span></div>`, iconSize: [36,36], iconAnchor: [18,36] })
-  }).addTo(map);
-}
-
-function getReportPosition() {
-  if (reportLat !== null) return { lat: reportLat, lng: reportLng };
-  return getUserPosition();
-}
-
-function enterPickMode() {
-  pickMode = true;
-  closeAllPanels();
-  showView("map");
-  showToast("Нажмите на карту, чтобы выбрать место");
-}
-
-function exitPickMode() {
-  pickMode = false;
-}
+export const centerOn = (p, zoom = 17) => map.flyTo([p.lat, p.lon], zoom);
+export const flyToItem = (i) => map.flyTo([i.lat, i.lon], 18);
+export const getCenter = () => {
+  const c = map.getCenter();
+  return { lat: c.lat, lon: c.lng };
+};
+export const invalidate = () => map && map.invalidateSize();
