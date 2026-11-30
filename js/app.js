@@ -205,7 +205,8 @@ function boot() {
     startLocating();
     emit('welcome', { voice: state.voice });
   } else {
-    UI.profileButtons($('#welcome-profiles'), state.profile, (p) => { setProfile(p); UI.profileButtons($('#welcome-profiles'), p, arguments.callee); });
+    const pick = (p) => { setProfile(p); UI.profileButtons($('#welcome-profiles'), p, pick); };
+    UI.profileButtons($('#welcome-profiles'), state.profile, pick);
     welcome.addEventListener('cancel', (e) => e.preventDefault());
     $('#welcome-voice').addEventListener('click', () => done(true));
     $('#welcome-silent').addEventListener('click', () => done(false));
