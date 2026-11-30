@@ -1,222 +1,127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="KGVmap — карта доступности и поддержка людей с ОВЗ в Кыргызстане. Голосовой помощник Баатыр." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>KGVmap — Баатыр</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♿</text></svg>" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://uweztfmeuyvfkdnltxcr.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#f4ecdc">
+<title>Жол — карта доступного Бишкека</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="app">
+<a class="skip" href="#main">К содержимому</a>
 
-    <!-- ===== MAP VIEW ===== -->
-    <section id="view-map" class="view active">
-      <header class="top-bar">
-        <div class="logo">
-          <span class="logo-icon">♿</span>
-          <span class="logo-text">KGVmap</span>
-        </div>
-        <div class="top-actions">
-          <button id="btn-theme" class="icon-btn" aria-label="Тема">🌓</button>
-          <button id="btn-locate" class="icon-btn primary" aria-label="Моё местоположение">📍</button>
-        </div>
-      </header>
-
-      <div id="map" role="application" aria-label="Карта доступности"></div>
-
-      <button id="btn-filters" class="fab filters-fab" aria-label="Фильтры">⚙️ Фильтры</button>
-      <button id="btn-report" class="fab report-fab" aria-label="Сообщить">＋ Сообщить</button>
-
-      <div id="bottom-sheet" class="bottom-sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <h2>Рядом с вами</h2>
-          <span id="nearby-count" class="badge">0</span>
-        </div>
-        <div id="nearby-list" class="nearby-list"></div>
-      </div>
-    </section>
-
-    <!-- ===== SECTIONS VIEW ===== -->
-    <section id="view-sections" class="view">
-      <header class="page-header">
-        <h1>Разделы</h1>
-        <p class="subtitle">Полезная информация по видам ограничений</p>
-      </header>
-      <div class="sections-grid">
-        <button class="section-card" data-section="wheelchair">
-          <div class="section-icon">♿</div>
-          <div class="section-title">Коляска / ДЦП</div>
-          <div class="section-desc">Пандусы, режим, советы</div>
-        </button>
-        <button class="section-card" data-section="vision">
-          <div class="section-icon">👁️</div>
-          <div class="section-title">Незрячие</div>
-          <div class="section-desc">Ориентиры и голосовые подсказки</div>
-        </button>
-        <button class="section-card" data-section="hearing">
-          <div class="section-icon">👂</div>
-          <div class="section-title">Слабослышащие</div>
-          <div class="section-desc">Коммуникация и сервисы</div>
-        </button>
-        <button class="section-card" data-section="parents">
-          <div class="section-icon">👨‍👩‍👧</div>
-          <div class="section-title">Родителям</div>
-          <div class="section-desc">Льготы, документы, куда идти</div>
-        </button>
-      </div>
-    </section>
-
-    <!-- ===== SECTION DETAIL ===== -->
-    <section id="view-section-detail" class="view">
-      <header class="page-header with-back">
-        <button id="btn-back-sections" class="back-btn" aria-label="Назад">←</button>
-        <h1 id="section-detail-title">Раздел</h1>
-      </header>
-      <div id="section-detail-body" class="section-detail-body"></div>
-    </section>
-
-    <!-- ===== FILTERS PANEL ===== -->
-    <div id="filters-panel" class="panel hidden">
-      <div class="panel-header">
-        <h2>Фильтры</h2>
-        <button class="close-btn" data-close="filters-panel">✕</button>
-      </div>
-      <div class="panel-body">
-        <div class="filter-group">
-          <label class="filter-label">Тип</label>
-          <div class="chips" id="type-filters">
-            <button class="chip active" data-type="all">Все</button>
-            <button class="chip" data-type="wheelchair">♿ Коляска</button>
-            <button class="chip" data-type="vision">👁️ Зрение</button>
-            <button class="chip" data-type="hearing">👂 Слух</button>
-            <button class="chip" data-type="general">⚠️ Общие</button>
-            <button class="chip" data-type="good">✅ Удобно</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">Статус</label>
-          <div class="chips" id="status-filters">
-            <button class="chip active" data-status="all">Все</button>
-            <button class="chip" data-status="open">Открыто</button>
-            <button class="chip" data-status="confirmed">Подтверждено</button>
-            <button class="chip" data-status="fixed">Исправлено</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">Радиус</label>
-          <input type="range" id="radius-slider" min="200" max="2000" step="100" value="600" />
-          <div class="radius-value"><span id="radius-value">600</span> м</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== REPORT PANEL ===== -->
-    <div id="report-panel" class="panel hidden">
-      <div class="panel-header">
-        <h2>Сообщить о проблеме</h2>
-        <button class="close-btn" data-close="report-panel">✕</button>
-      </div>
-      <div class="panel-body">
-        <form id="report-form">
-          <div class="form-group">
-            <label>Тип проблемы</label>
-            <select id="report-type" required>
-              <option value="wheelchair">♿ Нет пандуса / крутой съезд</option>
-              <option value="wheelchair">♿ Узкий проход / дверь</option>
-              <option value="vision">👁️ Нет тактильной плитки</option>
-              <option value="hearing">👂 Нет информации для слабослышащих</option>
-              <option value="general">⚠️ Высокий бордюр</option>
-              <option value="general">⚠️ Яма / разрушенный тротуар</option>
-              <option value="general">⚠️ Нет освещения</option>
-              <option value="good">✅ Удобное место</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Краткое описание</label>
-            <textarea id="report-desc" rows="3" placeholder="Опишите проблему..." required maxlength="300"></textarea>
-          </div>
-          <div class="form-group">
-            <label>Местоположение</label>
-            <div class="location-info" id="report-location">Не выбрано</div>
-            <div class="location-actions">
-              <button type="button" id="btn-use-my-location" class="btn secondary small">Моё местоположение</button>
-              <button type="button" id="btn-pick-on-map" class="btn secondary small">Выбрать на карте</button>
-            </div>
-          </div>
-          <button type="submit" class="btn primary full">Отправить сообщение</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- ===== DETAIL PANEL ===== -->
-    <div id="detail-panel" class="panel hidden">
-      <div class="panel-header">
-        <h2 id="detail-title">Детали</h2>
-        <button class="close-btn" data-close="detail-panel">✕</button>
-      </div>
-      <div class="panel-body" id="detail-body"></div>
-    </div>
-
-    <!-- ===== BAATYR PANEL ===== -->
-    <div id="baatyr-panel" class="baatyr-panel">
-      <div class="baatyr-header">
-        <div class="baatyr-title">
-          <span class="baatyr-avatar">🦅</span>
-          <div>
-            <strong>Баатыр</strong>
-            <small>Голосовой помощник</small>
-          </div>
-        </div>
-        <div class="baatyr-controls">
-          <button id="baatyr-toggle-voice" class="baatyr-btn" title="Голос / Чат">🔊 Голос</button>
-          <button id="baatyr-disable" class="baatyr-btn" title="Скрыть">✕</button>
-        </div>
-      </div>
-      <div id="baatyr-messages" class="baatyr-messages">
-        <div class="baatyr-msg baatyr">Салам! Я Баатыр. Спроси: «что рядом?» или «открой раздел родителям».</div>
-      </div>
-      <div class="baatyr-input-row">
-        <button id="baatyr-mic" class="baatyr-mic" title="Говорить">🎤</button>
-        <input id="baatyr-input" type="text" placeholder="Напиши или нажми микрофон..." autocomplete="off" />
-        <button id="baatyr-send" class="baatyr-send">➤</button>
-      </div>
-    </div>
-
-    <!-- Кнопка вернуть Баатыра -->
-    <button id="baatyr-fab" class="baatyr-fab hidden" title="Баатыр">🦅</button>
-
-    <!-- ===== BOTTOM NAV ===== -->
-    <nav class="bottom-nav" aria-label="Главная навигация">
-      <button class="nav-btn active" data-view="map" aria-label="Карта">
-        <span class="nav-icon">🗺️</span>
-        <span class="nav-label">Карта</span>
-      </button>
-      <button class="nav-btn" data-view="sections" aria-label="Разделы">
-        <span class="nav-icon">📚</span>
-        <span class="nav-label">Разделы</span>
-      </button>
-      <button class="nav-btn" id="nav-report" aria-label="Сообщить">
-        <span class="nav-icon">＋</span>
-        <span class="nav-label">Сообщить</span>
-      </button>
-    </nav>
-
-    <div id="toast" class="toast hidden"></div>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div><b>Жол</b><small>карта доступного Бишкека</small></div>
   </div>
+  <button class="btn ghost" id="btn-profile" type="button">Я: <span id="profile-label">—</span></button>
+</header>
+<div class="stripe" aria-hidden="true"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/sections.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/baatyr.js"></script>
+<main id="main">
+  <section id="view-map" class="view">
+    <div id="map" role="application" aria-label="Карта Бишкека с барьерами"></div>
+    <div class="crosshair" id="crosshair" hidden aria-hidden="true"></div>
+
+    <div class="fabs">
+      <button class="fab" id="btn-locate" type="button" aria-label="Показать, где я">◎</button>
+      <button class="fab accent" id="btn-report" type="button" aria-label="Сообщить о барьере">＋</button>
+    </div>
+    <button class="btn here" id="btn-here" type="button" hidden>Искать барьеры здесь</button>
+
+    <div class="pickbar" id="pickbar" hidden>
+      <span>Наведите перекрестие на нужное место</span>
+      <button class="btn primary" id="pick-ok" type="button">Готово</button>
+      <button class="btn" id="pick-cancel" type="button">Отмена</button>
+    </div>
+
+    <aside class="sheet" id="sheet" aria-label="Барьеры рядом">
+      <button class="sheet-handle" id="sheet-handle" type="button" aria-expanded="true">
+        <span aria-hidden="true"></span><b id="sheet-title">Рядом</b>
+      </button>
+      <div class="radii" id="radii" role="group" aria-label="Радиус поиска"></div>
+      <p class="status" id="status" role="status"></p>
+      <ul class="list" id="list"></ul>
+    </aside>
+  </section>
+
+  <section id="view-guide" class="view page" hidden>
+    <h2>Разделы</h2>
+    <p>Видео и полезные советы по каждому виду ограничений появятся в части 3.</p>
+  </section>
+
+  <section id="view-parents" class="view page" hidden>
+    <h2>Родителям</h2>
+    <p>ИИ-чат с фото и документами появится в части 3.</p>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Разделы сайта">
+  <button role="tab" id="tab-map" data-view="map" aria-selected="true" type="button">Карта</button>
+  <button role="tab" id="tab-guide" data-view="guide" aria-selected="false" type="button">Разделы</button>
+  <button role="tab" id="tab-parents" data-view="parents" aria-selected="false" type="button">Родителям</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-welcome">
+  <h2>Привет! Я Баатыр</h2>
+  <p>Я помогу понять, где в Бишкеке можно пройти, а где мешают ступеньки, бордюры и переходы без плитки.</p>
+  <p><b>Зачем нужна геолокация.</b> Чтобы показать барьеры рядом с вами. Ваше место не отправляется на наш сервер.</p>
+  <p><b>Кто вы?</b> От этого зависит, что считать препятствием.</p>
+  <div class="choices" id="welcome-profiles"></div>
+  <div class="row">
+    <button class="btn primary" id="welcome-voice" type="button">Начать с голосом Баатыра</button>
+    <button class="btn" id="welcome-silent" type="button">Без голоса</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-profile">
+  <h2>Кто вы?</h2>
+  <div class="choices" id="profile-choices"></div>
+  <div class="row"><button class="btn" id="profile-close" type="button">Закрыть</button></div>
+</dialog>
+
+<dialog id="dlg-detail">
+  <div id="detail-body"></div>
+  <div class="row" id="detail-actions"></div>
+</dialog>
+
+<dialog id="dlg-report">
+  <form id="report-form" method="dialog">
+    <h2>Сообщить о барьере</h2>
+    <fieldset>
+      <legend>Что случилось?</legend>
+      <div class="choices small" id="report-types"></div>
+    </fieldset>
+    <label class="field">Коротко опишите (по желанию)
+      <textarea id="report-text" maxlength="300" rows="3" placeholder="Например: у входа в аптеку три ступеньки, пандуса нет"></textarea>
+    </label>
+    <label class="field">Фото (по желанию, остаётся на вашем телефоне)
+      <input type="file" id="report-photo" accept="image/*">
+    </label>
+    <p class="field" id="report-loc-label"></p>
+    <div class="row">
+      <button class="btn" id="report-me" type="button">Моя позиция</button>
+      <button class="btn" id="report-pick" type="button">Выбрать на карте</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="report-send" type="submit">Отправить</button>
+      <button class="btn" id="report-cancel" type="button">Отмена</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="baatyr-root"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
