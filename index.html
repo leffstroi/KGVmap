@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://uweztfmeuyvfkdnltxcr.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="theme-color" content="#f4ecdc">
+<meta name="theme-color" content="#0d1f45">
 <title>Жол — карта доступного Бишкека</title>
+<link rel="icon" href="img/logo.jpg">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +19,7 @@
 
 <header class="top">
   <div class="brand">
-    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-logo"><img src="img/logo.jpg" alt="Логотип Жол"></span>
     <div><b>Жол</b><small>карта доступного Бишкека</small></div>
   </div>
   <button class="btn ghost" id="btn-profile" type="button">Я: <span id="profile-label">—</span></button>
@@ -28,17 +29,15 @@
 <main id="main">
   <section id="view-map" class="view">
     <div id="map" role="application" aria-label="Карта Бишкека с барьерами"></div>
-    <div class="crosshair" id="crosshair" hidden aria-hidden="true"></div>
 
     <div class="fabs">
       <button class="fab" id="btn-locate" type="button" aria-label="Показать, где я">◎</button>
-      <button class="fab accent" id="btn-report" type="button" aria-label="Сообщить о барьере">＋</button>
+      <button class="btn primary add" id="btn-report" type="button">＋ Отметка</button>
     </div>
     <button class="btn here" id="btn-here" type="button" hidden>Искать барьеры здесь</button>
 
     <div class="pickbar" id="pickbar" hidden>
-      <span>Наведите перекрестие на нужное место</span>
-      <button class="btn primary" id="pick-ok" type="button">Готово</button>
+      <span>Нажмите на карте нужное место</span>
       <button class="btn" id="pick-cancel" type="button">Отмена</button>
     </div>
 
@@ -52,14 +51,13 @@
     </aside>
   </section>
 
-  <section id="view-guide" class="view page" hidden>
-    <h2>Разделы</h2>
-    <p>Видео и полезные советы по каждому виду ограничений появятся в части 3.</p>
-  </section>
+  <section id="view-guide" class="view page" hidden></section>
 
   <section id="view-parents" class="view page" hidden>
     <h2>Родителям</h2>
-    <p>ИИ-чат с фото и документами появится в части 3.</p>
+    <p class="muted">Спросите Баатыра о правах, пособиях, школе, реабилитации. Можно прикрепить фото справки, PDF или текстовый файл: я объясню простыми словами и подскажу, куда обратиться.</p>
+    <p class="note">ИИ не врач и может ошибаться, проверяйте адреса и телефоны. Мы ничего не сохраняем на сервере. Фото и документы отправляются только ИИ-сервису, чтобы получить ответ.</p>
+    <div id="parents-chat"></div>
   </section>
 </main>
 
@@ -72,9 +70,12 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="dlg-welcome">
-  <h2>Привет! Я Баатыр</h2>
-  <p>Я помогу понять, где в Бишкеке можно пройти, а где мешают ступеньки, бордюры и переходы без плитки.</p>
-  <p><b>Зачем нужна геолокация.</b> Чтобы показать барьеры рядом с вами. Ваше место не отправляется на наш сервер.</p>
+  <div class="welcome-head">
+    <img src="img/baatyr.jpg" alt="Баатыр">
+    <div><h2>Привет! Я Баатыр</h2><p class="muted">помощник по доступной среде Бишкека</p></div>
+  </div>
+  <p>Я покажу, где в городе можно пройти, а где мешают ступеньки, бордюры и переходы без плитки.</p>
+  <p><b>Зачем геолокация.</b> Чтобы показать барьеры рядом с вами. Ваше место не отправляется на сервер.</p>
   <p><b>Кто вы?</b> От этого зависит, что считать препятствием.</p>
   <div class="choices" id="welcome-profiles"></div>
   <div class="row">
@@ -96,24 +97,28 @@
 
 <dialog id="dlg-report">
   <form id="report-form" method="dialog">
-    <h2>Сообщить о барьере</h2>
+    <h2>Добавить отметку</h2>
     <fieldset>
-      <legend>Что случилось?</legend>
+      <legend>1. Что за барьер?</legend>
       <div class="choices small" id="report-types"></div>
     </fieldset>
-    <label class="field">Коротко опишите (по желанию)
+    <div class="field">
+      <b>2. Где он?</b>
+      <p id="report-loc-label" class="muted"></p>
+      <div class="row tight">
+        <button class="btn" id="report-me" type="button">Моя позиция</button>
+        <button class="btn" id="report-pick" type="button">Выбрать на карте</button>
+      </div>
+    </div>
+    <label class="field"><b>3. Комментарий к отметке</b> (по желанию)
       <textarea id="report-text" maxlength="300" rows="3" placeholder="Например: у входа в аптеку три ступеньки, пандуса нет"></textarea>
     </label>
-    <label class="field">Фото (по желанию, остаётся на вашем телефоне)
+    <label class="field"><b>Фото</b> (по желанию, остаётся только на вашем телефоне)
       <input type="file" id="report-photo" accept="image/*">
     </label>
-    <p class="field" id="report-loc-label"></p>
+    <p class="note">Тип, комментарий и место увидят все пользователи карты.</p>
     <div class="row">
-      <button class="btn" id="report-me" type="button">Моя позиция</button>
-      <button class="btn" id="report-pick" type="button">Выбрать на карте</button>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="report-send" type="submit">Отправить</button>
+      <button class="btn primary" id="report-send" type="submit">Добавить на карту</button>
       <button class="btn" id="report-cancel" type="button">Отмена</button>
     </div>
   </form>
