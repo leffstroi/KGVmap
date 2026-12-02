@@ -115,6 +115,7 @@ function startLocating() {
 /* ---------- жалобы ---------- */
 function startPick() {
   setView('map');
+  $('#view-map').classList.add('pick-mode');
   $('#pickbar').hidden = false;
   const sheet = $('#sheet');
   const wasCollapsed = sheet.classList.contains('collapsed');
@@ -122,6 +123,7 @@ function startPick() {
 
   const finish = () => {
     M.setPickMode(null);
+    $('#view-map').classList.remove('pick-mode');
     $('#pickbar').hidden = true;
     sheet.classList.toggle('collapsed', wasCollapsed);
   };
