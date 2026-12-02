@@ -113,18 +113,28 @@ function startLocating() {
 }
 
 /* ---------- жалобы ---------- */
-function startPick(draft) {
+function startPick() {
   setView('map');
-  $('#crosshair').hidden = false;
+  $('#view-map').classList.add('pick-mode');
   $('#pickbar').hidden = false;
-  $('#sheet').classList.add('collapsed');
-  $('#pick-ok').onclick = () => {
-    const c = M.getCenter();
-    $('#crosshair').hidden = true; $('#pickbar').hidden = true;
-    report.open(c, 'точка, выбранная на карте');
+  const sheet = $('#sheet');
+  const wasCollapsed = sheet.classList.contains('collapsed');
+  sheet.classList.add('collapsed');
+
+  const finish = () => {
+    M.setPickMode(null);
+    $('#view-map').classList.remove('pick-mode');
+    $('#pickbar').hidden = true;
+    sheet.classList.toggle('collapsed', wasCollapsed);
   };
+
+  M.setPickMode((point) => {
+    finish();
+    report.open(point, 'точка, выбранная на карте');
+  });
+
   $('#pick-cancel').onclick = () => {
-    $('#crosshair').hidden = true; $('#pickbar').hidden = true;
+    finish();
     report.open();
   };
 }

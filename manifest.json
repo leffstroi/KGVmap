@@ -3,7 +3,7 @@
   "short_name": "Жол",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4ecdc",
-  "theme_color": "#f4ecdc",
+  "background_color": "#07142e",
+  "theme_color": "#0d1f45",
   "lang": "ru"
 }

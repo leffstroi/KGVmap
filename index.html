@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://uweztfmeuyvfkdnltxcr.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://unpkg.com; connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://uweztfmeuyvfkdnltxcr.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0d1f45">
 <title>Жол — карта доступного Бишкека</title>
-<link rel="icon" href="img/logo.jpg">
+<link rel="icon" href="img/jol-logo.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
 
 <header class="top">
   <div class="brand">
-    <span class="brand-logo"><img src="img/logo.jpg" alt="Логотип Жол"></span>
+    <span class="brand-logo"><img src="img/jol-logo.svg" alt="Логотип Жол"></span>
     <div><b>Жол</b><small>карта доступного Бишкека</small></div>
   </div>
   <button class="btn ghost" id="btn-profile" type="button">Я: <span id="profile-label">—</span></button>
@@ -28,7 +28,7 @@
 
 <main id="main">
   <section id="view-map" class="view">
-    <div id="map" role="application" aria-label="Карта Бишкека с барьерами"></div>
+    <div id="map" role="application" aria-label="Интерактивная карта Бишкека с барьерами. Для добавления отметки выберите место нажатием по карте. Список барьеров доступен ниже." aria-describedby="sheet-title"></div>
 
     <div class="fabs">
       <button class="fab" id="btn-locate" type="button" aria-label="Показать, где я">◎</button>
@@ -36,7 +36,7 @@
     </div>
     <button class="btn here" id="btn-here" type="button" hidden>Искать барьеры здесь</button>
 
-    <div class="pickbar" id="pickbar" hidden>
+    <div class="pickbar" id="pickbar" role="status" aria-live="polite" aria-label="Выбор места на карте" hidden>
       <span>Нажмите на карте нужное место</span>
       <button class="btn" id="pick-cancel" type="button">Отмена</button>
     </div>
@@ -71,7 +71,7 @@
 
 <dialog id="dlg-welcome">
   <div class="welcome-head">
-    <img src="img/baatyr.jpg" alt="Баатыр">
+    <img src="img/baatyr.svg" alt="Баатыр">
     <div><h2>Привет! Я Баатыр</h2><p class="muted">помощник по доступной среде Бишкека</p></div>
   </div>
   <p>Я покажу, где в городе можно пройти, а где мешают ступеньки, бордюры и переходы без плитки.</p>
