@@ -132,7 +132,7 @@ export function initReport({ onPick, onMe, onSubmit }) {
   });
   return {
     open(loc, label) {
-      if (loc) { draft.loc = loc; draft.label = label; }
+      if (arguments.length) { draft.loc = loc || null; draft.label = loc ? label : ''; }
       $('#report-loc-label').textContent = draft.loc ? `Место: ${draft.label}` : 'Место не выбрано. Нажмите «Моя позиция» или «Выбрать на карте».';
       const d = $('#dlg-report');
       if (!d.open) d.showModal();
