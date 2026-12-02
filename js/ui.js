@@ -66,7 +66,7 @@ export function renderList(list, ctx, onSelect) {
         el('b', { text: titleOf(item) }),
         el('small', { text: `${Math.round(dist(anchor, item))} м на ${where(anchor, item)} · ` }),
         el('span', { class: `tag ${tone}`, text: VERDICT_WORD[tone] })),
-      el('button', { class: 'btn', type: 'button', on: { click: () => onSelect(item) } }, 'Открыть'));
+      el('button', { class: 'btn', type: 'button', 'aria-label': `Подробнее: ${titleOf(item)}`, on: { click: () => onSelect(item) } }, 'Открыть'));
   }));
 }
 
