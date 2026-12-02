@@ -28,7 +28,7 @@
 
 <main id="main">
   <section id="view-map" class="view">
-    <div id="map" role="application" aria-label="Карта Бишкека с барьерами"></div>
+    <div id="map" role="application" aria-label="Интерактивная карта Бишкека с барьерами. Для добавления отметки выберите место нажатием по карте. Список барьеров доступен ниже." aria-describedby="sheet-title"></div>
 
     <div class="fabs">
       <button class="fab" id="btn-locate" type="button" aria-label="Показать, где я">◎</button>
@@ -36,7 +36,7 @@
     </div>
     <button class="btn here" id="btn-here" type="button" hidden>Искать барьеры здесь</button>
 
-    <div class="pickbar" id="pickbar" hidden>
+    <div class="pickbar" id="pickbar" role="status" aria-live="polite" aria-label="Выбор места на карте" hidden>
       <span>Нажмите на карте нужное место</span>
       <button class="btn" id="pick-cancel" type="button">Отмена</button>
     </div>
