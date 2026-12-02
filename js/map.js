@@ -1,17 +1,29 @@
 import { BISHKEK, TYPES } from './config.js';
 import { assess } from './rules.js';
 
-let map, layer, meMarker, meCircle;
+let map, layer, meMarker, meCircle, baseLayer, fallbackStarted = false;
 
 export function initMap(id, { onMoveEnd }) {
   const bounds = L.latLngBounds(BISHKEK.bounds).pad(0.3);
   map = L.map(id, { zoomControl: false, minZoom: 11, maxBounds: bounds })
     .setView([BISHKEK.lat, BISHKEK.lon], 13);
   L.control.zoom({ position: 'topleft' }).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '© участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
+
+  // Если основной сервер тайлов недоступен, автоматически переключаемся на резервный.
+  baseLayer.on('tileerror', () => {
+    if (fallbackStarted) return;
+    fallbackStarted = true;
+    map.removeLayer(baseLayer);
+    baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors · © <a href="https://carto.com/attributions">CARTO</a>',
+    }).addTo(map);
+  });
   layer = L.layerGroup().addTo(map);
   map.on('moveend', () => onMoveEnd && onMoveEnd(map.getCenter()));
   return map;
