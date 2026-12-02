@@ -57,4 +57,16 @@ export const getCenter = () => {
   const c = map.getCenter();
   return { lat: c.lat, lon: c.lng };
 };
+
+let pickHandler = null;
+
+/* временный режим выбора точки: нажатие по карте возвращает точные координаты */
+export function setPickMode(onSelect) {
+  if (pickHandler) map.off('click', pickHandler);
+  pickHandler = null;
+  if (typeof onSelect === 'function') {
+    pickHandler = (event) => onSelect({ lat: event.latlng.lat, lon: event.latlng.lng });
+    map.on('click', pickHandler);
+  }
+}
 export const invalidate = () => map && map.invalidateSize();
